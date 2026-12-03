@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBK Tweaking Software</title>
+<script>window.EBK_SETTINGS=/*EBK_SETTINGS*/{};</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#040406;
+  --panel:#09090d;
+  --surface:#0e0e14;
+  --ink:#f4f4f8;
+  --mute:#9896ab;
+  --dim:#626075;
+  --line:rgba(255,255,255,.075);
+  --line-hi:rgba(255,255,255,.15);
+  --acc:#9d8cff;
+  --acc2:#7563eb;
+  --good:#4ade9c;
+  --warn:#fbab5e;
+  --bad:#f4577a;
+  --sans:"Plus Jakarta Sans","Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:450;-webkit-font-smoothing:antialiased}
+
+/* Subtle ambient + sleek topo layer */
+body::before{
+  content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(42% 36% at 16% 18%,rgba(90,169,255,.07),transparent 70%),
+    radial-gradient(38% 34% at 86% 14%,rgba(157,140,255,.09),transparent 70%),
+    radial-gradient(42% 38% at 65% 92%,rgba(74,222,156,.05),transparent 70%);
+  animation:drift 28s ease-in-out infinite alternate;
+  will-change:transform;
+}
+@keyframes drift{to{transform:translate3d(2%,1.5%,0) scale(1.03)}}
+
+.win{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+body.ready .win{opacity:1;transform:none}
+.body{flex:1;min-height:0;display:flex}
+
+/* Sidebar */
+aside{width:222px;flex:none;display:flex;flex-direction:column;background:rgba(8,8,12,.88);border-right:1px solid var(--line);min-height:0}
+.brand{padding:24px 22px 18px;border-bottom:1px solid rgba(255,255,255,.04)}
+.brand b{display:block;font:800 28px/1 var(--sans);letter-spacing:.22em;background:linear-gradient(180deg,#ffffff,#aba6d4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand span{display:block;margin-top:8px;font-size:9px;font-weight:700;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+
+nav{flex:1;min-height:0;overflow-y:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:2px}
+nav button{
+  all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;
+  font-size:13px;font-weight:500;color:var(--mute);position:relative;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+nav button svg{width:17px;height:17px;flex:none;opacity:.75;transition:color .2s,opacity .2s,transform .22s ease}
+nav button:hover{background:rgba(255,255,255,.045);color:var(--ink)}
+nav button:hover svg{color:var(--acc);opacity:1;transform:translateX(1px)}
+nav button:active{transform:scale(.98)}
+nav button[aria-current="page"]{background:rgba(157,140,255,.13);color:#fff;font-weight:600}
+nav button[aria-current="page"] svg{color:var(--acc);opacity:1}
+nav button[aria-current="page"]::before{
+  content:"";position:absolute;left:-10px;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;
+  background:linear-gradient(var(--acc),var(--acc2));
+}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* Main workspace */
+main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:30px 36px 40px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.11);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{
+  display:block;width:fit-content;font:750 32px/1.12 var(--sans);letter-spacing:-.03em;margin:0 0 6px;
+  background:linear-gradient(90deg,#ffffff 0%,#d7d1ff 55%,#b7f5dc 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sub{color:var(--mute);font-size:13.5px;margin:0;max-width:64ch;line-height:1.55}
+.hint-pill{
+  font-size:11px;font-weight:600;color:var(--mute);padding:6px 11px;border-radius:999px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);white-space:nowrap;
+}
+h2{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:28px 0 12px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.cards.q{grid-template-columns:repeat(3,1fr)}
+.cards.d{grid-template-columns:repeat(2,1fr)}
+
+/* Sleek cards with restrained topographic contour */
+.card{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:6px;
+  padding:15px 17px 17px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.032),rgba(10,10,15,.85));
+  cursor:pointer;transition:transform .2s ease,border-color .2s ease,background .2s ease;
+}
+.card>*{position:relative;z-index:1}
+.card::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:var(--wc,var(--acc));
+  -webkit-mask-image:var(--t1);mask-image:var(--t1);
+  -webkit-mask-repeat:repeat;mask-repeat:repeat;
+  -webkit-mask-size:360px 220px;mask-size:360px 220px;
+  opacity:0;transition:opacity .25s ease;
+}
+html.tp .card::before{opacity:.075}
+html.tp .card:hover::before{opacity:.15}
+html.tp .card.on::before{opacity:.19}
+
+.card:hover{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--wc,#9d8cff) 45%,transparent);
+  background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(14,14,22,.92));
+}
+.card:active{transform:scale(.99)}
+.card.on{
+  border-color:color-mix(in srgb,var(--wc,#9d8cff) 48%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--wc,#9d8cff) 11%,rgba(16,16,24,.92)),rgba(10,10,15,.9));
+}
+
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:26px;margin-bottom:4px}
+.ctr{display:flex;align-items:center;gap:12px}
+.card b{font-size:14px;font-weight:650;letter-spacing:-.01em;line-height:1.35;color:var(--ink)}
+.card p{margin:0;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.card .meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:18px}
+.card .from{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--wc);opacity:.9}
+.card .cval{font:600 11px/1.3 var(--mono);color:var(--acc);background:rgba(157,140,255,.1);padding:2px 7px;border-radius:6px}
+.card .inspect-hint{font-size:10.5px;color:var(--dim);font-weight:500;margin-left:auto;transition:color .18s}
+.card:hover .inspect-hint{color:var(--ink)}
+
+.tag{
+  font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  border-radius:999px;padding:3px 9px;white-space:nowrap;
+  background:rgba(255,255,255,.055);color:var(--mute);
+}
+.tag.good{color:var(--good);background:rgba(74,222,156,.11)}
+.tag.warn{color:var(--warn);background:rgba(251,171,94,.11)}
+.tag.bad{color:var(--bad);background:rgba(244,87,122,.11)}
+.card.on .tag:not(.good):not(.warn):not(.bad){color:#fff;background:color-mix(in srgb,var(--wc) 28%,transparent)}
+
+.rk{display:flex;align-items:center;gap:7px}
+.rx{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.rx small{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.rx span{font-size:10.5px;font-weight:700;color:var(--wc)}
+.rb{display:flex;align-items:flex-end;gap:2px;height:13px}
+.rb i{width:3.5px;border-radius:2px;background:rgba(255,255,255,.12)}
+.rb i:nth-child(1){height:5px}.rb i:nth-child(2){height:7px}.rb i:nth-child(3){height:9px}.rb i:nth-child(4){height:11px}.rb i:nth-child(5){height:13px}
+.rb i.f{background:var(--wc)}
+
+/* Toggle switch */
+.sw{
+  all:unset;cursor:pointer;width:42px;height:23px;border-radius:12px;
+  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  position:relative;flex:none;transition:background .2s ease,box-shadow .2s ease;
+}
+.sw::after{
+  content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;
+  background:#d2d0df;transition:transform .22s cubic-bezier(.25,.8,.25,1),background .2s ease;
+}
+.sw[aria-checked="true"]{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--wc,#9d8cff) 65%,#fff),var(--wc,#7563eb));
+}
+.sw[aria-checked="true"]::after{transform:translateX(19px);background:#fff}
+
+.card.act .ai{
+  width:34px;height:34px;display:grid;place-items:center;border-radius:10px;
+  color:var(--wc,var(--acc));background:color-mix(in srgb,var(--wc,#9d8cff) 13%,transparent);
+}
+.card.act .ai svg{width:18px;height:18px}
+.card.ban{flex-direction:row;align-items:center;gap:16px;padding:18px 20px;margin-bottom:6px}
+.card.ban .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.card.ban .ai{width:42px;height:42px;border-radius:12px}.card.ban .ai svg{width:21px;height:21px}
+.card.ban b{font-size:15px}
+
+/* Footer */
+.foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:13px 26px;background:rgba(6,6,9,.92);border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--mute);
+}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 16px;border:1px solid var(--line-hi);border-radius:10px;
+  font-size:12.5px;font-weight:650;color:var(--ink);background:rgba(255,255,255,.03);
+  transition:background .18s ease,border-color .18s ease,transform .15s ease;
+}
+.btn:hover:not([disabled]){background:rgba(255,255,255,.08);border-color:rgba(157,140,255,.5);transform:translateY(-1px)}
+.btn:active:not([disabled]){transform:none}
+.pri{background:linear-gradient(135deg,#b5a8ff,#7a68ee);color:#090714;border-color:transparent}
+.pri:hover:not([disabled]){background:linear-gradient(135deg,#c3b8ff,#8776f4)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.ghost{border-color:var(--line);color:var(--mute)}
+.btn.ghost:hover:not([disabled]){color:var(--ink);background:rgba(255,255,255,.05)}
+
+.big{font-size:42px;font-weight:300;letter-spacing:-.03em}
+.prog{height:5px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin:12px 0}
+.prog i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#4ade9c,#8ef0c4);transition:width .18s ease}
+.acts.m{margin:22px 0 0}
+
+/* Top-right settings button & drawer */
+#cog{
+  all:unset;cursor:pointer;position:fixed;top:14px;right:24px;z-index:30;
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  color:var(--mute);background:rgba(14,14,20,.9);border:1px solid var(--line-hi);
+  transition:color .2s,border-color .2s,background .2s,transform .25s ease;
+}
+#cog svg{width:19px;height:19px;transition:transform .45s ease}
+#cog:hover{color:#fff;border-color:rgba(157,140,255,.55);background:rgba(157,140,255,.16)}
+#cog:hover svg{transform:rotate(60deg)}
+body.setopen #cog svg{transform:rotate(120deg)}
+
+#ov,#insp-ov{
+  position:fixed;inset:0;z-index:60;background:rgba(2,2,5,.65);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+body.setopen #ov,#insp-ov.open{opacity:1;pointer-events:auto}
+
+#set{
+  position:fixed;top:0;right:0;bottom:0;width:min(410px,94vw);z-index:61;
+  padding:24px 20px;background:linear-gradient(180deg,#12111c,#08080d);
+  border-left:1px solid var(--line-hi);transform:translateX(102%);
+  transition:transform .32s cubic-bezier(.2,.85,.25,1);
+  display:flex;flex-direction:column;gap:10px;overflow-y:auto;
+}
+body.setopen #set{transform:none}
+.drawer-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.drawer-h b{font:750 20px var(--sans);letter-spacing:-.02em}
+.drawer-h span{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.close-btn{
+  all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  color:var(--mute);background:rgba(255,255,255,.05);flex:none;
+  transition:background .18s,color .18s,transform .2s;
+}
+.close-btn svg{width:15px;height:15px}
+.close-btn:hover{background:rgba(244,87,122,.18);color:#fff;transform:rotate(90deg)}
+
+.srow{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:13px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);cursor:pointer;
+  transition:border-color .18s,background .18s;
+}
+.srow:hover{border-color:rgba(157,140,255,.4);background:rgba(255,255,255,.04)}
+.srow .stx{flex:1;min-width:0}
+.srow b{display:block;font-size:13.5px;font-weight:650}
+.srow p{margin:3px 0 0;font-size:12px;line-height:1.45;color:var(--mute)}
+.smsg{display:block;margin-top:5px;font-size:11px;font-weight:600;color:var(--mute);min-height:1em}
+.smsg.ok{color:var(--good)}.smsg.bad{color:var(--bad)}
+#set .note{margin-top:auto;font-size:11px;color:var(--dim);line-height:1.55;padding-top:10px}
+
+/* Tweak Inspector Drawer (click any tweak to see what to do + custom value) */
+#insp{
+  position:fixed;top:0;right:0;bottom:0;width:min(450px,95vw);z-index:65;
+  padding:24px 22px;background:linear-gradient(180deg,#11111a,#07070c);
+  border-left:1px solid var(--line-hi);transform:translateX(102%);
+  transition:transform .3s cubic-bezier(.2,.85,.25,1);
+  display:flex;flex-direction:column;gap:16px;overflow-y:auto;
+}
+#insp.open{transform:none}
+.insp-sec{
+  padding:14px 15px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.022);display:flex;flex-direction:column;gap:8px;
+}
+.insp-lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.insp-txt{margin:0;font-size:12.5px;line-height:1.55;color:var(--mute)}
+.insp-code{
+  font:11.5px/1.45 var(--mono);color:#d7d2ff;background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:10px 12px;word-break:break-word;
+}
+.custom-box{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.custom-row{display:flex;gap:8px;align-items:center}
+.cinput{
+  flex:1;min-width:0;padding:8px 11px;border-radius:9px;border:1px solid var(--line-hi);
+  background:rgba(0,0,0,.45);color:var(--ink);font:12.5px/1.3 var(--mono);
+}
+.cinput::placeholder{color:var(--dim)}
+.insp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
+
+/* Pause heavy animations when calm or drawer open */
+body.calm::before,body.calm .card::before{animation:none}
+body.setopen .card::before,#insp.open .card::before{animation:none}
+
+/* Fast, sleek intro */
+#intro{
+  position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:radial-gradient(800px 460px at 50% 45%,#120e24,#030305 72%);
+  transition:opacity .45s ease,transform .55s ease;
+}
+#intro.out{opacity:0;transform:scale(1.03);pointer-events:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .mk{position:relative;text-align:center}
+#intro .wm{display:flex;justify-content:center;gap:.12em;font:800 clamp(60px,12vw,112px)/1 var(--sans);letter-spacing:.05em}
+#intro .wm span{
+  display:inline-block;opacity:0;transform:translateY(14px);
+  background:linear-gradient(180deg,#fff 30%,#9d8cff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:lt .55s cubic-bezier(.16,1,.3,1) forwards;
+}
+#intro .wm span:nth-child(1){animation-delay:.1s}
+#intro .wm span:nth-child(2){animation-delay:.18s}
+#intro .wm span:nth-child(3){animation-delay:.26s}
+@keyframes lt{to{opacity:1;transform:none}}
+#intro .sb{margin-top:16px;font:650 11.5px var(--sans);letter-spacing:.45em;padding-left:.45em;text-transform:uppercase;color:#a6a4be;opacity:0;animation:sbin .5s ease .35s forwards}
+@keyframes sbin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#intro .bar{width:min(56vw,200px);height:2px;margin:22px auto 0;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;opacity:0;animation:sbin .4s ease .4s forwards}
+#intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5aa9ff,#9d8cff,#4ade9c);animation:fill 1.4s cubic-bezier(.4,.1,.2,1) .45s forwards}
+@keyframes fill{to{width:100%}}
+#skipt{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:11.5px;color:#6c6a82}
+#skipb{
+  position:absolute;top:16px;right:16px;cursor:pointer;padding:7px 12px;
+  border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.05);
+  color:#d2d0e2;font:600 12px var(--sans);
+}
+#skipb kbd{margin-left:6px;padding:1px 5px;border:1px solid rgba(255,255,255,.2);border-radius:4px;font:10.5px var(--sans);color:#9b99b0}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.win{opacity:1;transform:none}}
+@media(max-width:900px){.cards.q{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .body{flex-direction:column}
+  aside{width:auto;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{display:none}
+  nav{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  nav button{white-space:nowrap}
+  main{padding:20px 16px 32px}
+}
+</style></head><body>
+
+<div id="intro">
+  <canvas id="ic"></canvas>
+  <div class="mk">
+    <div class="wm"><span>E</span><span>B</span><span>K</span></div>
+    <div class="sb">Tweaking Software</div>
+    <div class="bar"><i></i></div>
+  </div>
+  <button id="skipb" type="button">Skip <kbd>Space</kbd></button>
+  <div id="skipt">Press Space or click anywhere to skip</div>
+</div>
+
+<div class="win">
+  <div class="body">
+    <aside>
+      <div class="brand"><b>EBK</b><span>Tweaking Software</span></div>
+      <nav id="nav" aria-label="Sections"></nav>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <div class="foot">
+    <span id="count">No changes pending</span>
+    <div class="acts">
+      <button class="btn" id="rp">Create restore point</button>
+      <button class="btn pri" id="apply" disabled>Apply changes</button>
+    </div>
+  </div>
+</div>
+
+<button id="cog" type="button" aria-label="Settings" title="Settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+</button>
+
+<div id="ov"></div>
+<aside id="set" aria-hidden="true" aria-label="Settings">
+  <div class="drawer-h">
+    <div><b>Settings</b><span>App preferences &amp; GPU scheduling</span></div>
+    <button id="sx" class="close-btn" type="button" aria-label="Close settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="srow">
+    <div class="stx">
+      <b>Hardware-Accelerated GPU Scheduling (HAGS)</b>
+      <p>Offloads GPU scheduling to dedicated graphics memory (HwSchMode = 2). Turn off anytime if you hit display or frame-pacing issues; requires a reboot.</p>
+      <span class="smsg" id="m-hags"></span>
+    </div>
+    <button class="sw" role="switch" data-s="hags" aria-checked="true" aria-label="Hardware-Accelerated GPU Scheduling"></button>
+  </div>
+
+  <div class="srow">
+    <div class="stx">
+      <b>Open on startup</b>
+      <p>Launch EBK automatically when you sign in using a scheduled task.</p>
+      <span class="smsg" id="m-startup"></span>
+    </div>
+    <button class="sw" role="switch" data-s="startup" aria-checked="false" aria-label="Open on startup"></button>
+  </div>
+
+  <div class="srow">
+    <div class="stx">
+      <b>Play intro</b>
+      <p>Show the animated intro screen when EBK launches.</p>
+    </div>
+    <button class="sw" role="switch" data-s="intro" aria-checked="true" aria-label="Play intro"></button>
+  </div>
+
+  <div class="srow">
+    <div class="stx">
+      <b>Animated backgrounds</b>
+      <p>Keep subtle topographic contours and ambient gradients active. Turn off for maximum smoothness.</p>
+    </div>
+    <button class="sw" role="switch" data-s="motion" aria-checked="true" aria-label="Animated backgrounds"></button>
+  </div>
+
+  <div class="note">Settings are stored locally on this PC. HAGS writes HwSchMode (2 = On, 1 = Off) under GraphicsDrivers.</div>
+</aside>
+
+<div id="insp-ov"></div>
+<aside id="insp" aria-hidden="true" aria-label="Tweak Details">
+  <div class="drawer-h">
+    <div><b id="insp-title">Tweak</b><span id="insp-sub">Instructions &amp; custom value</span></div>
+    <button id="insp-x" class="close-btn" type="button" aria-label="Close inspector">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="insp-sec">
+    <span class="insp-lbl">What to do</span>
+    <p class="insp-txt" id="insp-steps"></p>
+  </div>
+
+  <div class="insp-sec">
+    <span class="insp-lbl">Target / Command</span>
+    <div class="insp-code" id="insp-cmd"></div>
+  </div>
+
+  <div class="insp-sec" id="insp-custom-wrap">
+    <span class="insp-lbl">Custom value</span>
+    <p class="insp-txt" id="insp-custom-help"></p>
+    <div class="custom-box">
+      <div class="custom-row">
+        <input class="cinput" id="insp-val" type="text" placeholder="Enter custom value...">
+        <button class="btn" id="insp-save" type="button">Save value</button>
+        <button class="btn ghost" id="insp-reset" type="button">Default</button>
+      </div>
+      <span class="smsg" id="insp-msg"></span>
+    </div>
+  </div>
+
+  <div class="insp-foot">
+    <span class="smsg" id="insp-state"></span>
+    <button class="btn pri" id="insp-toggle" type="button">Toggle tweak</button>
+  </div>
+</aside>
+
+<script>
+var CFG = window.EBK_SETTINGS || {};
+if (CFG.hags === undefined) CFG.hags = true;
+
+/* Sleek, low-cost topographic contour generator */
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function topo(seed,W,H,cell,L){
+  var r=mul(seed),cw=Math.round(W/cell),ch=Math.round(H/cell),F=[],i,j,k,n,dx=W/cw,dy=H/ch;
+  for(k=0;k<4;k++)F.push({a:1/(1+k*.65),kx:1+Math.floor(r()*3),ky:Math.floor(r()*3)*(r()<.5?-1:1),p:r()*6.283});
+  var h=[],mn=1e9,mx=-1e9;
+  for(i=0;i<=cw;i++){h[i]=[];for(j=0;j<=ch;j++){var v=0;F.forEach(function(q){v+=q.a*Math.sin(6.283185*(q.kx*i/cw+q.ky*j/ch)+q.p)});h[i][j]=v;if(v<mn)mn=v;if(v>mx)mx=v}}
+  var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");g.strokeStyle="#fff";
+  var TB={1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[0,1],[3,2]],6:[[0,2]],7:[[0,3]],8:[[0,3]],9:[[0,2]],10:[[0,3],[2,1]],11:[[0,1]],12:[[3,1]],13:[[1,2]],14:[[3,2]]};
+  for(n=0;n<L;n++){
+    var lv=mn+(mx-mn)*(n+.5)/L,mj=n%3==0;g.beginPath();g.lineWidth=mj?1.2:.75;g.globalAlpha=mj?.95:.45;
+    for(i=0;i<cw;i++)for(j=0;j<ch;j++){
+      var a=h[i][j],b=h[i+1][j],cc=h[i+1][j+1],d=h[i][j+1],ix=(a>lv?8:0)|(b>lv?4:0)|(cc>lv?2:0)|(d>lv?1:0),sg=TB[ix];
+      if(!sg)continue;var X=i*dx,Y=j*dy;
+      var P=[function(){var t=(lv-a)/(b-a);return[X+t*dx,Y]},function(){var t=(lv-b)/(cc-b);return[X+dx,Y+t*dy]},function(){var t=(lv-d)/(cc-d);return[X+t*dx,Y+dy]},function(){var t=(lv-a)/(d-a);return[X,Y+t*dy]}];
+      sg.forEach(function(s){var p=P[s[0]](),q=P[s[1]]();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])});
+    }
+    g.stroke();
+  }
+  return c.toDataURL("image/png");
+}
+try{
+  document.documentElement.style.setProperty("--t1",'url("'+topo(7,360,220,10,8)+'")');
+  document.documentElement.style.setProperty("--t2",'url("'+topo(19,360,220,11,7)+'")');
+  document.documentElement.classList.add("tp");
+}catch(e){}
+if(CFG.motion===false)document.body.classList.add("calm");
+
+var I={
+  overview:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  perf:'<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>',
+  reg:'<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>',
+  cpu:'<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>',
+  input:'<rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 3v6M6.5 9h11"/>',
+  priv:'<path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.8 7.5 9.5 4.3-1.7 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>',
+  start:'<path d="M12 3v8.5"/><path d="M7 6.4a7.5 7.5 0 1 0 10 0"/>',
+  net:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.7 5.2 3.7 8.5s-1.2 6.1-3.7 8.5C9.5 18.1 8.3 15.3 8.3 12S9.5 5.9 12 3.5z"/>',
+  clean:'<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2l-1.8-5.6L4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M17 5h3"/>',
+  restore:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4l2.5 1.5"/>'
+};
+function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+I[n]+'</svg>'}
+
+var PI={"Overview":"overview","Performance":"perf","Registry":"reg","CPU and Boot":"cpu","Input latency":"input","Privacy":"priv","Startup apps":"start","Network":"net","Temp cleaner":"clean"};
+var pages=["Overview","Performance","Registry","CPU and Boot","Input latency","Privacy","Startup apps","Network","Temp cleaner"];
+
+/* Extra metadata per tweak: { cmd, guide, custom: { label, def, placeholder, help } } */
+var META={
+  "Input latency": [
+    {cmd:"HKCU\\Control Panel\\Mouse (MouseSpeed=0, MouseThreshold1=0, MouseThreshold2=0)",guide:"Toggle on to disable legacy Windows acceleration thresholds and keep cursor travel proportional. Toggle off to restore default pointer thresholds."},
+    {cmd:"HKCU\\Control Panel\\Mouse (SmoothMouseXCurve, SmoothMouseYCurve)",guide:"Toggle on to apply a linear pointer curve so movement stays predictable across speeds. Toggle off to restore Windows curve tables."},
+    {cmd:"HKCU\\Control Panel\\Mouse (MouseSpeed=0)",guide:"Toggle on to match unchecking Enhance pointer precision in Mouse settings. Toggle off to re-enable pointer precision."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters\\MouseDataQueueSize",guide:"Toggle on to increase mouse packet queue depth, or enter a custom decimal/hex queue size.",custom:{label:"Queue size",def:"20",placeholder:"e.g. 20 or 0x14",help:"Higher queue depth helps absorb bursty polling; default Windows value is 100 or 20 depending on build."}},
+    {cmd:"HKCU\\Control Panel\\Mouse (MouseTrails, MouseShadow)",guide:"Toggle on to disable pointer trails and drop shadow rendering. Toggle off to restore visual pointer effects."},
+    {cmd:"HKCU\\Control Panel\\Keyboard (KeyboardSpeed)",guide:"Toggle on for high key repeat rate, or set a custom repeat rate value.",custom:{label:"Repeat rate",def:"31",placeholder:"0 - 31",help:"Higher values repeat held keys faster; standard max is 31."}},
+    {cmd:"HKCU\\Control Panel\\Keyboard (KeyboardDelay)",guide:"Toggle on to reduce initial key repeat delay, or enter a custom delay value.",custom:{label:"Repeat delay",def:"0",placeholder:"0 - 3",help:"0 gives the shortest delay before key repeat begins."}},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters\\KeyboardDataQueueSize",guide:"Toggle on to increase keyboard input queue size, or enter a custom value.",custom:{label:"Queue size",def:"100",placeholder:"e.g. 100 or 0x64",help:"Controls buffered keyboard events in kbdclass."}},
+    {cmd:"HKCU\\Accessibility\\StickyKeys (Flags=506)",guide:"Toggle on to suppress Sticky Keys prompts when pressing Shift repeatedly. Toggle off to restore default accessibility prompts."},
+    {cmd:"HKCU\\Accessibility\\FilterKeys (Flags=122)",guide:"Toggle on to prevent Filter Keys dialogs from interrupting input. Toggle off to restore default behavior."},
+    {cmd:"USB Selective Suspend (powercfg / USB hub power management)",guide:"Toggle on to stop Windows from suspending USB input hubs/ports. Toggle off to allow power saving on idle USB devices."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Enum\\HID\\*\\Device Parameters\\EnhancedPowerManagementEnabled",guide:"Toggle on to keep HID input endpoints active without selective suspend. Toggle off to restore default HID power state."},
+    {cmd:"Bluetooth radio power management policy",guide:"Toggle on to prevent Bluetooth adapters from sleeping wireless peripherals. Toggle off to allow Bluetooth power saving."},
+    {cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\csrss.exe",guide:"Toggle on to raise csrss.exe priority class, or set a custom priority class value.",custom:{label:"Priority class",def:"3",placeholder:"e.g. 3 (High)",help:"Use cautiously—overriding system process priority can affect stability."}},
+    {cmd:"HKCU\\System\\GameConfigStore (GameDVR_FSEBehaviorMode=2)",guide:"Toggle on to bypass fullscreen optimizations in supported games. Toggle off to let Windows manage fullscreen composition."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\\GlobalTimerResolutionRequests",guide:"Toggle on to allow sub-millisecond timer requests, or enter a custom mode value.",custom:{label:"Mode value",def:"1",placeholder:"0 or 1",help:"1 enables global timer resolution requests when requested by apps."}},
+    {cmd:"Processor idle state (C-states / powercfg idle disable)",guide:"Toggle on to keep CPU cores awake for lowest latency at higher power/heat. Toggle off to let cores enter deeper idle states."}
+  ],
+  "CPU and Boot": [
+    {cmd:"bcdedit /set {current} numproc <count>",guide:"Toggle on to cap active logical processors at boot, or enter a custom logical core count.",custom:{label:"Logical cores",def:"8",placeholder:"e.g. 8",help:"Full SMT/Hyper-Threading toggle lives in BIOS; numproc limits logical processors at boot."}},
+    {cmd:"bcdedit /deletevalue {current} numproc",guide:"Toggle on to let Windows use all available CPU cores at boot. Toggle off to clear the override."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583",guide:"Toggle on to prevent core parking so active cores stay ready. Toggle off to allow Windows to park idle cores."},
+    {cmd:"powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100",guide:"Toggle on to set maximum processor state to 100%, or enter a custom percentage.",custom:{label:"Max CPU %",def:"100",placeholder:"50 - 100",help:"100% allows full boost frequency under load."}},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling (PowerThrottlingOff=1)",guide:"Toggle on to disable power throttling on background/foreground tasks. Toggle off to re-enable power throttling."},
+    {cmd:"bcdedit /set {current} disabledynamictick yes",guide:"Toggle on to disable dynamic tick timer behavior at boot. Toggle off to restore dynamic ticks."},
+    {cmd:"bcdedit /set {current} useplatformclock false",guide:"Toggle on to prefer TSC/APIC timers over platform clock (HPET) when supported. Toggle off to revert."},
+    {cmd:"bcdedit /timeout <seconds>",guide:"Toggle on to set a short boot menu timeout, or enter a custom timeout in seconds.",custom:{label:"Timeout (sec)",def:"3",placeholder:"e.g. 3",help:"Sets how many seconds the Windows Boot Manager waits before loading default OS."}},
+    {cmd:"bcdedit /set {current} bootux disabled",guide:"Toggle on to skip the animated boot logo transition. Toggle off to restore standard boot UX."},
+    {cmd:"powercfg /h off",guide:"Toggle on to disable hibernation and free hiberfil.sys disk space. Toggle off (`powercfg /h on`) to restore hibernation."},
+    {cmd:"Disable-MMAgent -MemoryCompression",guide:"Toggle on to disable in-memory page compression. Toggle off (`Enable-MMAgent -MemoryCompression`) to re-enable."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\FeatureSettingsOverride",guide:"Toggle on only if you understand the security trade-off of altering Spectre/Meltdown mitigations. Toggle off to keep mitigations active."}
+  ],
+  "Performance": [
+    {cmd:"powercfg /setactive SCHEME_MIN (High Performance)",guide:"Toggle on to switch to the High Performance power plan so CPU clocks stay responsive. Toggle off to return to Balanced."},
+    {cmd:"HKCU\\Control Panel\\Desktop\\WindowMetrics (MinAnimate=0)",guide:"Toggle on to disable window open/close animations for faster visual response. Toggle off to restore animations."},
+    {cmd:"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize (EnableTransparency=0)",guide:"Toggle on to disable acrylic/transparency effects and save GPU fill/blur work. Toggle off to restore transparency."},
+    {cmd:"HKCU\\Software\\Microsoft\\GameBar (AutoGameModeEnabled=1)",guide:"Toggle on to prioritize active games and limit background update activity. Toggle off to disable Game Mode."},
+    {cmd:"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR (AppCaptureEnabled=0)",guide:"Toggle on to turn off Xbox Game Bar / background capture overhead. Toggle off to re-enable."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power (HiberbootEnabled=1)",guide:"Toggle on for faster hybrid boot on supported systems. Toggle off if you prefer a clean kernel session on every boot."},
+    {cmd:"sc config SysMain start= disabled",guide:"Toggle on to stop SysMain (Superfetch) background prefetching. Toggle off (`start= auto`) to restore prefetching."}
+  ],
+  "Registry": [
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation",guide:"Toggle on to favor foreground responsiveness, or enter a custom hex/decimal value.",custom:{label:"Priority value",def:"0x26",placeholder:"e.g. 0x26 or 38",help:"Controls foreground vs. background quantum lengths and variable/fixed intervals."}},
+    {cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\SystemResponsiveness",guide:"Toggle on to set multimedia/gaming responsiveness reserve to 0, or enter a custom value.",custom:{label:"Responsiveness",def:"0",placeholder:"0 - 100",help:"Lower values reserve less CPU for background multimedia tasks; 0 or 10 are common."}},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\*\\TcpAckFrequency",guide:"Toggle on to send TCP ACKs immediately instead of delaying. Toggle off to restore default ACK batching."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\*\\TCPNoDelay",guide:"Toggle on to disable Nagle coalescing delay on TCP sockets. Toggle off to restore default behavior."},
+    {cmd:"HKCU\\Control Panel\\Desktop\\HungAppTimeout",guide:"Toggle on to close hung apps sooner, or enter a custom timeout in milliseconds.",custom:{label:"Timeout (ms)",def:"5000",placeholder:"e.g. 5000",help:"Default Windows hung app timeout is typically 5000 ms."}},
+    {cmd:"HKCU\\Control Panel\\Desktop\\AutoEndTasks",guide:"Toggle on to automatically end unresponsive tasks on logoff/shutdown. Toggle off to prompt manually."},
+    {cmd:"HKCU\\Control Panel\\Desktop\\WaitToKillAppTimeout",guide:"Toggle on to shorten app termination wait time, or enter a custom timeout in milliseconds.",custom:{label:"Kill timeout (ms)",def:"5000",placeholder:"e.g. 5000",help:"Controls how long Windows waits for apps to close before prompting."}},
+    {cmd:"HKCU\\Control Panel\\Mouse\\MouseHoverTime",guide:"Toggle on to speed up hover triggers, or enter a custom hover time in milliseconds.",custom:{label:"Hover time (ms)",def:"10",placeholder:"e.g. 10 or 400",help:"Lower values trigger hover events sooner; default is around 400 ms."}},
+    {cmd:"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\ExtendedUIHoverTime",guide:"Toggle on to speed up taskbar thumbnail hover previews, or enter custom ms.",custom:{label:"Preview delay (ms)",def:"1",placeholder:"e.g. 1 or 400",help:"Controls taskbar hover preview delay."}},
+    {cmd:"HKCU\\System\\GameConfigStore\\GameDVR_Enabled",guide:"Toggle on to disable Game DVR background recording. Toggle off to allow Game DVR."},
+    {cmd:"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization\\NoLockScreen",guide:"Toggle on to skip the lock screen on sign-in (Pro/Enterprise/supported builds). Toggle off to restore lock screen."},
+    {cmd:"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search\\AllowCortana",guide:"Toggle on to disable Cortana integration. Toggle off to restore default policy."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\DisablePagingExecutive",guide:"Toggle on to keep executive drivers/code resident in RAM rather than paging out. Toggle off to allow paging."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\LargeSystemCache",guide:"Toggle on to favor system file cache allocation. Toggle off for standard workstation memory balance."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity\\Enabled",guide:"Toggle on only if testing VBS/HVCI impact. Leaving HVCI enabled keeps kernel memory protected."},
+    {cmd:"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\DisableAntiSpyware",guide:"Not recommended for daily use—keep Windows Defender active unless using a managed endpoint solution."},
+    {cmd:"HKCU\\Control Panel\\Desktop\\MenuShowDelay",guide:"Toggle on to make menus pop faster, or enter a custom menu delay in milliseconds.",custom:{label:"Menu delay (ms)",def:"0",placeholder:"e.g. 0 or 400",help:"0 removes the pop-up menu delay."}},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\WaitToKillServiceTimeout",guide:"Toggle on to shorten service stop timeout, or enter a custom value in milliseconds.",custom:{label:"Service timeout (ms)",def:"2000",placeholder:"e.g. 2000 or 5000",help:"Controls how long SCM waits for services to stop at shutdown."}},
+    {cmd:"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt",guide:"Toggle on to show filename extensions in File Explorer. Toggle off to hide known extensions."},
+    {cmd:"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\DisallowShaking",guide:"Toggle on to disable Aero Shake window minimizing. Toggle off to re-enable window shaking."},
+    {cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\NetworkThrottlingIndex",guide:"Toggle on to remove network throttling index cap, or enter a custom value.",custom:{label:"Throttling value",def:"0xffffffff",placeholder:"0xffffffff or 10",help:"0xffffffff disables network throttling; default Windows value is 10."}},
+    {cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\\GPU Priority",guide:"Toggle on to set Games task GPU priority, or enter a custom priority level.",custom:{label:"GPU priority",def:"8",placeholder:"1 - 8",help:"Sets GPU scheduling priority weight for the Games profile."}},
+    {cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting\\Disabled",guide:"Toggle on to suppress Windows Error Reporting dialogs. Toggle off to re-enable error reporting."}
+  ],
+  "Privacy": [
+    {cmd:"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\\AllowTelemetry",guide:"Toggle on to minimize diagnostic telemetry collection. Toggle off to restore standard telemetry."},
+    {cmd:"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\\Enabled",guide:"Toggle on to block apps from using your advertising ID. Toggle off to allow advertising ID."},
+    {cmd:"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\\EnableActivityFeed",guide:"Toggle on to stop activity history tracking. Toggle off to allow activity history."},
+    {cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location\\Value",guide:"Toggle on to restrict location access for apps. Toggle off to restore location consent prompt."},
+    {cmd:"HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer\\DisableSearchBoxSuggestions",guide:"Toggle on to keep Start/Search focused locally instead of web suggestions. Toggle off to re-enable."}
+  ],
+  "Network": [
+    {cmd:"ipconfig /flushdns",guide:"Toggle on to flush DNS cache when applying tweaks, or run Flush DNS directly from Overview."},
+    {cmd:"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\*\\TcpNoDelay",guide:"Toggle on to reduce small-packet TCP delay in online games. Toggle off to restore default TCP behavior."},
+    {cmd:"Primary DNS: 1.1.1.1 / Secondary DNS: 1.0.0.1",guide:"Toggle on to use Cloudflare DNS, or enter a custom DNS server address.",custom:{label:"DNS server IP",def:"1.1.1.1",placeholder:"e.g. 1.1.1.1 or 9.9.9.9",help:"Enter your preferred IPv4 DNS resolver address."}},
+    {cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config\\DODownloadMode",guide:"Toggle on to disable peer-to-peer update delivery to other PCs. Toggle off to restore default."}
+  ]
+};
+
+var T={
+  "Input latency":[
+    ["Turn off mouse acceleration","MouseSpeed, MouseThreshold1 and MouseThreshold2 set to 0 for 1:1 movement",0,"Mouse","good"],
+    ["Flat pointer curve","SmoothMouseXCurve and SmoothMouseYCurve set to a linear table",0,"Mouse","warn"],
+    ["Turn off Enhance pointer precision","Same as unticking it in Mouse settings",0,"Mouse","good"],
+    ["Bigger mouse input queue","MouseDataQueueSize set to 0x14 (20)",0,"Mouse","warn"],
+    ["Turn off pointer trails and shadow","Fewer effects drawn on every move",1,"Mouse","good"],
+    ["Fastest key repeat rate","KeyboardSpeed set to 31",0,"Keyboard","good"],
+    ["Shortest key repeat delay","KeyboardDelay set to 0",0,"Keyboard","good"],
+    ["Bigger keyboard input queue","KeyboardDataQueueSize set to 0x64 (100)",0,"Keyboard","warn"],
+    ["Turn off Sticky Keys popup","StickyKeys Flags set to 506",0,"Keyboard","good"],
+    ["Turn off Filter Keys popup","FilterKeys Flags set to 122",0,"Keyboard","good"],
+    ["Turn off USB selective suspend","Stops Windows from sleeping your USB mouse and keyboard",0,"USB","good"],
+    ["Keep HID devices awake","EnhancedPowerManagementEnabled set to 0x0 on input devices",0,"USB","warn"],
+    ["Turn off Bluetooth power saving","Keeps wireless mice and keyboards from dozing off",0,"Bluetooth","good"],
+    ["High priority for the input handler","csrss.exe CpuPriorityClass set to 0x3",0,"Priority","warn"],
+    ["Turn off fullscreen optimizations","Lets games take direct control of the display",0,"Gaming","good"],
+    ["Request 0.5 ms timer resolution","GlobalTimerResolutionRequests set to 0x1",0,"Timer","warn"],
+    ["Turn off CPU idle states","Lowest input delay, but more heat and power use",0,"CPU","bad"]
+  ],
+  "CPU and Boot":[
+    ["Limit logical processors (Hyper-Threading)","Fully turning off Hyper-Threading is a BIOS setting. EBK can cap logical processors with numproc.",0,"Hyper-Threading","warn"],
+    ["Use all CPU cores at boot","bcdedit numproc set to your core count",0,"Boot","good"],
+    ["Turn off core parking","CPMinCores set to 0x64 so no cores sleep",0,"CPU","good"],
+    ["Max processor state 100%","PROCTHROTTLEMAX set to 0x64",1,"CPU","good"],
+    ["Turn off power throttling","PowerThrottlingOff set to 0x1",0,"CPU","good"],
+    ["Turn off dynamic tick","bcdedit disabledynamictick yes",0,"Timer","warn"],
+    ["Don't use platform clock","bcdedit useplatformclock false",0,"Timer","good"],
+    ["Set boot menu timeout to 3 seconds","bcdedit timeout 3",0,"Boot","good"],
+    ["Skip boot animation","bcdedit bootux disabled",0,"Boot","good"],
+    ["Turn off hibernation","powercfg /h off frees space equal to your RAM",0,"Boot","warn"],
+    ["Turn off memory compression","Disable-MMAgent -MemoryCompression",0,"Memory","warn"],
+    ["Turn off Spectre and Meltdown patches","FeatureSettingsOverride set to 0x3. Faster, but less secure.",0,"Security","bad"]
+  ],
+  Performance:[
+    ["High performance power plan","Stops your CPU from slowing down to save power.",0,"Power","good"],
+    ["Turn off animations","Windows feels snappier, especially on older PCs.",1,"Visuals","good"],
+    ["Turn off transparency effects","Frees up GPU resources.",0,"Visuals","good"],
+    ["Enable Game Mode","Prioritizes games over background tasks.",1,"Gaming","good"],
+    ["Turn off Xbox Game Bar","Removes an overlay that runs in the background.",0,"Gaming","good"],
+    ["Use fast startup","Boots quicker by saving a hibernation file.",1,"Boot","warn"],
+    ["Disable SysMain (Superfetch)","Can cut disk use, but may slow app launches on HDDs.",0,"Services","warn"]
+  ],
+  Registry:[
+    ["Prioritize foreground apps","Win32PrioritySeparation set to 0x26",0,"HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl","good"],
+    ["Max system responsiveness","SystemResponsiveness set to 0x0",0,"HKLM\\...\\Multimedia\\SystemProfile","good"],
+    ["Instant TCP acknowledgments","TcpAckFrequency set to 0x1",0,"HKLM\\...\\Tcpip\\Parameters\\Interfaces","warn"],
+    ["Turn off TCP delay","TCPNoDelay set to 0x1",0,"HKLM\\...\\Tcpip\\Parameters\\Interfaces","warn"],
+    ["Close hung apps faster","HungAppTimeout set to 0x1388 (5 seconds)",0,"HKCU\\Control Panel\\Desktop","good"],
+    ["End unresponsive tasks automatically","AutoEndTasks set to 0x1",0,"HKCU\\Control Panel\\Desktop","good"],
+    ["Shorter app kill timeout","WaitToKillAppTimeout set to 0x1388",0,"HKCU\\Control Panel\\Desktop","good"],
+    ["Faster hover previews","MouseHoverTime set to 0xA (10 ms)",0,"HKCU\\Control Panel\\Mouse","good"],
+    ["Faster taskbar previews","ExtendedUIHoverTime set to 0x1",0,"HKCU\\...\\Explorer\\Advanced","good"],
+    ["Turn off Game DVR","AppCaptureEnabled set to 0x0",1,"HKCU\\...\\GameDVR","good"],
+    ["Turn off lock screen","NoLockScreen set to 0x1",0,"HKLM\\...\\Policies\\Microsoft\\Windows\\Personalization","good"],
+    ["Turn off Cortana","AllowCortana set to 0x0",0,"HKLM\\...\\Windows Search","good"],
+    ["Keep kernel in RAM","DisablePagingExecutive set to 0x1",0,"HKLM\\...\\Memory Management","warn"],
+    ["Large system cache","LargeSystemCache set to 0x1",0,"HKLM\\...\\Memory Management","warn"],
+    ["Turn off Memory Integrity (HVCI)","Enabled set to 0x0. Lowers security for more FPS.",0,"HKLM\\...\\DeviceGuard\\...\\HypervisorEnforcedCodeIntegrity","bad"],
+    ["Turn off Windows Defender","DisableAntiSpyware set to 0x1",0,"HKLM\\...\\Policies\\Microsoft\\Windows Defender","bad"],
+    ["Faster menu response","MenuShowDelay set to 0",0,"HKCU\\Control Panel\\Desktop","good"],
+    ["Faster shutdown","WaitToKillServiceTimeout set to 2000",0,"HKLM\\SYSTEM\\CurrentControlSet\\Control","good"],
+    ["Show file extensions","HideFileExt set to 0",1,"HKCU\\...\\Explorer\\Advanced","good"],
+    ["Turn off Aero Shake","DisallowShaking set to 1",0,"HKCU\\...\\Explorer\\Advanced","good"],
+    ["Turn off network throttling","NetworkThrottlingIndex set to ffffffff",0,"HKLM\\...\\Multimedia\\SystemProfile","warn"],
+    ["Max GPU priority for games","GPU Priority set to 8",0,"HKLM\\...\\Tasks\\Games","warn"],
+    ["Turn off Windows Error Reporting","Disabled set to 1",0,"HKLM\\...\\Windows Error Reporting","bad"]
+  ],
+  Privacy:[
+    ["Stop sending diagnostic data","Limits what Windows reports to Microsoft.",0,"Telemetry","good"],
+    ["Turn off advertising ID","Apps can't use your ad profile.",1,"Ads","good"],
+    ["Turn off activity history","Stops tracking apps and files you open.",0,"Tracking","good"],
+    ["Turn off location tracking","Apps can't read your location.",0,"Location","good"],
+    ["Turn off Bing in Start search","Search stays on your PC.",0,"Search","good"]
+  ],
+  Network:[
+    ["Flush DNS cache on apply","Clears stale lookups.",0,"DNS","good"],
+    ["Turn off Nagle's algorithm","Lowers latency in online games.",0,"Latency","warn"],
+    ["Use Cloudflare DNS (1.1.1.1)","Often faster than your ISP's DNS.",0,"DNS","good"],
+    ["Turn off Windows Update delivery sharing","Stops uploading updates to other PCs.",1,"Bandwidth","good"]
+  ]
+};
+
+var SU=[
+  ["Discord","Chat app",1,"High"],
+  ["Steam Client","Game launcher",1,"High"],
+  ["Spotify","Music",1,"Medium"],
+  ["OneDrive","Cloud sync",1,"Medium"],
+  ["Microsoft Teams","Meetings",0,"High"],
+  ["Adobe Updater","Updates",1,"Low"],
+  ["Realtek Audio","Sound driver",1,"Low"]
+];
+
+var TC=[
+  ["Windows temp files","C:\\Windows\\Temp",1.4],
+  ["User temp files","%TEMP%",2.1],
+  ["Browser cache","Chrome, Edge, Firefox",3.8],
+  ["Windows Update leftovers","SoftwareDistribution",1.9],
+  ["Thumbnail cache","Explorer previews",0.3],
+  ["Recycle Bin","All drives",0.9],
+  ["Crash dumps","Memory.dmp, minidumps",0.6]
+];
+
+var TS = TC.map(function(){return 1});
+var TOP = [["Performance",0],["Input latency",0],["CPU and Boot",2]];
+var customVals = {}; /* key "Cat:idx" -> string */
+var cur = "Overview", nav = document.getElementById("nav"), main = document.getElementById("main"), snap = {};
+var RK = {good:["Low",1],warn:["Medium",3],bad:["High",5]}, CL = {good:"#4ade9c",warn:"#fbab5e",bad:"#f4577a"};
+var activeInsp = null;
+
+function tKey(k,i){return k+":"+i}
+function getCustom(k,i){
+  var m = META[k] && META[k][i] && META[k][i].custom;
+  if (!m) return null;
+  var saved = customVals[tKey(k,i)];
+  return saved !== undefined ? saved : m.def;
+}
+
+function snapshot(){
+  var o={};
+  Object.keys(T).forEach(function(k){
+    T[k].forEach(function(t,i){
+      o[k+i] = t[2];
+      if (META[k] && META[k][i] && META[k][i].custom) {
+        o["CV:"+k+i] = getCustom(k,i);
+      }
+    });
+  });
+  SU.forEach(function(s,i){o["SU"+i]=s[2]});
+  return o;
+}
+
+function rk(cls,word){
+  var r=RK[cls],b="";
+  for(var q=0;q<5;q++)b+='<i'+(q<r[1]?' class="f"':'')+'></i>';
+  return '<div class="rk" title="'+word+': '+r[0]+'"><div class="rx"><small>'+word+'</small><span>'+r[0]+'</span></div><div class="rb">'+b+'</div></div>';
+}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+
+function card(t,i,k,o){
+  o=o||{};
+  var su=k=="SU",reg=k=="Registry",tag=o.tag||(reg?t[3].split("\\")[0]:t[3]);
+  var cv = (!su && META[k] && META[k][i] && META[k][i].custom) ? getCustom(k,i) : null;
+  var canInspect = !su;
+  return '<div class="card'+(t[2]?' on':'')+'" style="--wc:'+CL[t[4]]+'"'+(canInspect?' data-inspect-k="'+esc(k)+'" data-inspect-i="'+i+'"':'')+'>'+
+    '<div class="ct"><span class="tag">'+esc(tag)+'</span><div class="ctr">'+rk(t[4],su?"Impact":"Risk")+
+    '<button class="sw" role="switch" data-k="'+esc(k)+'" data-i="'+i+'" aria-checked="'+(t[2]?"true":"false")+'" aria-label="'+esc(t[0])+'"></button></div></div>'+
+    '<b>'+esc(t[0])+'</b><p>'+esc(t[1])+'</p>'+
+    '<div class="meta-row">'+
+      (o.from?'<span class="from">'+esc(o.from)+'</span>':'')+
+      (cv!==null?'<span class="cval">Value: '+esc(cv)+'</span>':'')+
+      (canInspect?'<span class="inspect-hint">Click for steps &amp; options →</span>':'')+
+    '</div></div>';
+}
+
+function act(id,icon,t,d){
+  return '<div class="card act" data-a="'+esc(id)+'">'+
+    '<div class="ct"><span class="ai">'+ic(icon)+'</span><span class="tag" id="at-'+esc(id)+'">Run</span></div>'+
+    '<b>'+esc(t)+'</b><p id="ap-'+esc(id)+'">'+esc(d)+'</p></div>';
+}
+
+function ban(){
+  return '<div class="card act ban" data-a="rp" style="--wc:#fbab5e">'+
+    '<span class="ai">'+ic("restore")+'</span>'+
+    '<div class="bt"><b>Create a restore point before tweaking</b><p id="ap-rp">Lets you roll back system changes quickly if anything behaves unexpectedly.</p></div>'+
+    '<span class="tag warn" id="at-rp">Create now</span></div>';
+}
+
+var SIM={flush_dns:"DNS cache flushed (preview)",clean_temp:"Freed 2.4 GB of temp files (preview)",restore_point:"Restore point created (preview)"};
+var SIMF={
+  set_startup:function(a){return{ok:true,enabled:!!a[0],msg:a[0]?"Enabled (preview)":"Disabled (preview)"}},
+  set_hags:function(a){return{ok:true,enabled:!!a[0],msg:a[0]?"HAGS enabled (HwSchMode=2). Restart to apply.":"HAGS disabled (HwSchMode=1). Restart to apply."}},
+  get_settings:function(){return{startup:false,intro:CFG.intro!==false,motion:CFG.motion!==false,hags:CFG.hags!==false}},
+  set_setting:function(){return{ok:true}}
+};
+var AN={dns:"flush_dns",temp:"clean_temp",rp:"restore_point"};
+
+function callApi(name,cb,args){
+  var a=window.pywebview&&window.pywebview.api;
+  if(a&&typeof a[name]=="function"){
+    a[name].apply(null,args||[]).then(cb).catch(function(e){cb({ok:false,msg:String(e)})});
+  } else {
+    setTimeout(function(){cb(SIMF[name]?SIMF[name](args||[]):{ok:true,msg:SIM[name]})},450);
+  }
+}
+
+function runAct(cardEl){
+  if(cardEl.dataset.busy)return;
+  var id=cardEl.dataset.a,tg=document.getElementById("at-"+id),p=document.getElementById("ap-"+id),orig=tg.textContent,oc=tg.className;
+  cardEl.dataset.busy="1";cardEl.classList.add("on");tg.className="tag warn";tg.textContent="Running";
+  callApi(AN[id],function(r){
+    tg.className="tag "+(r.ok?"good":"bad");tg.textContent=r.ok?"Done":"Failed";
+    if(p&&r.msg)p.textContent=r.msg;cardEl.classList.remove("on");
+    setTimeout(function(){delete cardEl.dataset.busy;tg.className=oc;tg.textContent=orig},3200);
+  });
+}
+
+function render(p){
+  cur=p;
+  nav.innerHTML=pages.map(function(x){
+    return '<button type="button" data-p="'+esc(x)+'"'+(x==p?' aria-current="page"':'')+'>'+ic(PI[x])+'<span>'+esc(x)+'</span></button>';
+  }).join("");
+
+  var desc={
+    "Input latency":"Reduce mouse, keyboard, USB, and timer delay. Click any tweak for instructions or custom values.",
+    "CPU and Boot":"Processor scheduling, boot configuration, and memory settings. Most changes take effect after restart.",
+    Performance:"Balance system responsiveness and visual overhead.",
+    Registry:"Registry-level adjustments. Create a restore point first and click any card to inspect details.",
+    Privacy:"Control Windows telemetry, advertising ID, activity feed, location, and search suggestions.",
+    Network:"DNS cache, TCP behavior, DNS resolver, and delivery optimization."
+  };
+
+  var h="";
+  if(p=="Overview"){
+    h='<div class="head-row"><div><h1>Overview</h1><p class="sub">High-impact tweaks and quick system actions. Click any tweak card to view instructions or set a custom value.</p></div><span class="hint-pill">HAGS: '+(CFG.hags!==false?'Enabled':'Off')+'</span></div>'+
+      ban()+
+      '<h2>Top 3 tweaks</h2><div class="cards q">'+TOP.map(function(x,n){return card(T[x[0]][x[1]],n+1,x[0],{tag:"#"+(n+1),from:x[0]})}).join("")+'</div>'+
+      '<h2>Quick actions</h2><div class="cards d">'+
+      act("temp","clean","Clean temp files","Clears Windows and user temp directories; files in use are skipped.")+
+      act("dns","net","Flush DNS cache","Clears cached DNS entries so domain lookups resolve fresh.")+
+      '</div>';
+  } else if(T[p]){
+    h='<div class="head-row"><div><h1>'+esc(p)+'</h1><p class="sub">'+esc(desc[p])+'</p></div><span class="hint-pill">Click card for details</span></div>'+
+      '<div class="cards">'+T[p].map(function(t,i){return card(t,i,p)}).join("")+'</div>';
+  } else if(p=="Startup apps"){
+    h='<div class="head-row"><div><h1>Startup apps</h1><p class="sub">Toggle apps that launch at sign-in based on their startup impact.</p></div></div>'+
+      '<div class="cards">'+SU.map(function(s,i){
+        return card([s[0],s[1],s[2],"Startup",({High:"bad",Medium:"warn",Low:"good"})[s[3]]],i,"SU");
+      }).join("")+'</div>';
+  } else {
+    h='<div class="head-row"><div><h1>Temp cleaner</h1><p class="sub">Select temporary categories to clean. Locked or in-use files are skipped safely.</p></div></div>'+
+      '<div class="big" id="tot"></div><div class="prog"><i id="pb"></i></div><div id="status" class="sub" style="margin-bottom:20px">Ready to clean.</div>'+
+      '<div class="cards">'+TC.map(function(c,i){
+        var tg=c[2]>2?"bad":c[2]>1?"warn":"good";
+        return '<div class="card'+(TS[i]?' on':'')+'" style="--wc:'+CL[tg]+'">'+
+          '<div class="ct"><span class="tag '+tg+'">'+c[2].toFixed(1)+' GB</span>'+
+          '<button class="sw tsw" role="switch" data-c="'+i+'" aria-checked="'+(TS[i]?"true":"false")+'" aria-label="'+esc(c[0])+'"></button></div>'+
+          '<b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>';
+      }).join("")+'</div>'+
+      '<div class="acts m"><button class="btn" id="scan">Rescan</button><button class="btn pri" id="clean">Delete selected</button></div>';
+  }
+  main.innerHTML=h;
+  main.scrollTop=0;
+  if(p=="Temp cleaner")tot();
+}
+
+function tot(){
+  var s=0;TC.forEach(function(c,i){if(TS[i])s+=c[2]});
+  var el=document.getElementById("tot");if(el)el.textContent=s.toFixed(1)+" GB selected";
+}
+
+function pend(){
+  var n=0,now=snapshot();
+  Object.keys(now).forEach(function(k){if(now[k]!==snap[k])n++});
+  document.getElementById("count").textContent=n?n+(n==1?" change pending":" changes pending"):"No changes pending";
+  document.getElementById("apply").disabled=!n;
+}
+
+function flipSwitch(s){
+  var v=s.getAttribute("aria-checked")!="true",cd=s.closest(".card");
+  s.setAttribute("aria-checked",v?"true":"false");
+  if(cd)cd.classList.toggle("on",v);
+  if(s.classList.contains("tsw")){TS[+s.dataset.c]=v?1:0;tot();return}
+  var k=s.dataset.k,i=+s.dataset.i;
+  if(k=="SU")SU[i][2]=v?1:0;
+  else if(T[k]&&T[k][i])T[k][i][2]=v?1:0;
+  pend();
+  if(activeInsp && activeInsp.k===k && activeInsp.i===i)syncInspector();
+}
+
+/* Inspector drawer for clickable tweak instructions & custom values */
+function openInspector(k,i){
+  if(!T[k] || !T[k][i])return;
+  activeInsp={k:k,i:i};
+  syncInspector();
+  document.getElementById("insp-ov").classList.add("open");
+  var ins=document.getElementById("insp");
+  ins.classList.add("open");
+  ins.setAttribute("aria-hidden","false");
+}
+
+function closeInspector(){
+  activeInsp=null;
+  document.getElementById("insp-ov").classList.remove("open");
+  var ins=document.getElementById("insp");
+  ins.classList.remove("open");
+  ins.setAttribute("aria-hidden","true");
+}
+
+function syncInspector(){
+  if(!activeInsp)return;
+  var k=activeInsp.k,i=activeInsp.i,t=T[k][i];
+  var m=(META[k]&&META[k][i])||{};
+  document.getElementById("insp-title").textContent=t[0];
+  document.getElementById("insp-sub").textContent=k+" • "+t[3];
+  document.getElementById("insp-steps").textContent=m.guide || (t[1]+". Toggle on to enable this tweak, then click Apply changes at the bottom.");
+  document.getElementById("insp-cmd").textContent=m.cmd || t[3];
+  document.getElementById("insp-state").textContent=t[2]?"Status: Enabled (queued/active)":"Status: Off";
+  document.getElementById("insp-toggle").textContent=t[2]?"Turn off tweak":"Turn on tweak";
+
+  var wrap=document.getElementById("insp-custom-wrap");
+  var msg=document.getElementById("insp-msg");
+  msg.textContent="";msg.className="smsg";
+  if(m.custom){
+    wrap.style.display="flex";
+    document.getElementById("insp-custom-help").textContent=m.custom.help;
+    var inp=document.getElementById("insp-val");
+    inp.placeholder=m.custom.placeholder || "Enter value";
+    inp.value=getCustom(k,i);
+  } else {
+    wrap.style.display="none";
+  }
+}
+
+/* Settings drawer */
+function openSet(){
+  closeInspector();
+  document.body.classList.add("setopen");
+  document.getElementById("set").setAttribute("aria-hidden","false");
+  callApi("get_settings",function(r){
+    if(!r)return;
+    ["hags","startup","intro","motion"].forEach(function(k){
+      var s=document.querySelector('#set .sw[data-s="'+k+'"]');
+      if(s&&r[k]!==undefined)s.setAttribute("aria-checked",r[k]?"true":"false");
+    });
+  });
+}
+function closeSet(){
+  document.body.classList.remove("setopen");
+  document.getElementById("set").setAttribute("aria-hidden","true");
+}
+function setMsg(k,t,c){
+  var m=document.getElementById("m-"+k);
+  if(m){m.textContent=t;m.className="smsg"+(c?" "+c:"")}
+}
+
+function toggleSet(s){
+  var k=s.dataset.s,v=s.getAttribute("aria-checked")!="true";
+  if(s.dataset.busy)return;
+
+  if(k=="startup"){
+    s.dataset.busy="1";s.setAttribute("aria-checked",v?"true":"false");setMsg(k,"Updating...","");
+    callApi("set_startup",function(r){
+      delete s.dataset.busy;
+      var on=r&&r.ok?!!r.enabled:!v;
+      s.setAttribute("aria-checked",on?"true":"false");
+      setMsg(k,(r&&r.msg)||"",r&&r.ok?"ok":"bad");
+    },[v]);
+    return;
+  }
+
+  if(k=="hags"){
+    s.dataset.busy="1";s.setAttribute("aria-checked",v?"true":"false");setMsg(k,"Updating HAGS...","");
+    callApi("set_hags",function(r){
+      delete s.dataset.busy;
+      var on=r&&r.ok?!!r.enabled:v;
+      CFG.hags=on;
+      s.setAttribute("aria-checked",on?"true":"false");
+      setMsg(k,(r&&r.msg)||(on?"HAGS enabled (restart required)":"HAGS disabled (restart required)"),r&&r.ok?"ok":"bad");
+      if(cur=="Overview")render("Overview");
+    },[v]);
+    return;
+  }
+
+  s.setAttribute("aria-checked",v?"true":"false");
+  if(k=="motion")document.body.classList.toggle("calm",!v);
+  CFG[k]=v;
+  callApi("set_setting",function(){},[k,v]);
+}
+
+document.addEventListener("click",function(e){
+  if(e.target.closest("#cog")){document.body.classList.contains("setopen")?closeSet():openSet();return}
+  if(e.target.closest("#ov")||e.target.closest("#sx")){closeSet();return}
+  if(e.target.closest("#insp-ov")||e.target.closest("#insp-x")){closeInspector();return}
+
+  if(e.target.id==="insp-toggle" && activeInsp){
+    var sw=document.querySelector('.card .sw[data-k="'+activeInsp.k+'"][data-i="'+activeInsp.i+'"]');
+    if(sw)flipSwitch(sw);
+    else {
+      var t=T[activeInsp.k][activeInsp.i];
+      t[2]=t[2]?0:1;pend();syncInspector();render(cur);
+    }
+    return;
+  }
+
+  if(e.target.id==="insp-save" && activeInsp){
+    var val=document.getElementById("insp-val").value.trim();
+    var m=document.getElementById("insp-msg");
+    if(!val){m.textContent="Enter a value first.";m.className="smsg bad";return}
+    customVals[tKey(activeInsp.k,activeInsp.i)]=val;
+    m.textContent="Saved custom value: "+val;m.className="smsg ok";
+    pend();render(cur);
+    return;
+  }
+
+  if(e.target.id==="insp-reset" && activeInsp){
+    var meta=META[activeInsp.k]&&META[activeInsp.k][activeInsp.i]&&META[activeInsp.k][activeInsp.i].custom;
+    delete customVals[tKey(activeInsp.k,activeInsp.i)];
+    var m=document.getElementById("insp-msg");
+    if(meta){document.getElementById("insp-val").value=meta.def;m.textContent="Reset to default ("+meta.def+").";m.className="smsg ok"}
+    pend();render(cur);
+    return;
+  }
+
+  var sr=e.target.closest(".srow");
+  if(sr){var ssw=sr.querySelector(".sw");if(ssw)toggleSet(ssw);return}
+
+  var swEl=e.target.closest(".sw");
+  if(swEl){flipSwitch(swEl);return}
+
+  var cd=e.target.closest(".card");
+  if(cd){
+    if(cd.dataset.a){runAct(cd);return}
+    if(cd.dataset.inspectK!==undefined){openInspector(cd.dataset.inspectK,+cd.dataset.inspectI);return}
+  }
+
+  var b=e.target.closest("button");
+  if(!b)return;
+  if(b.parentNode==nav){render(b.dataset.p);return}
+  if(b.id=="clean"){
+    var st=document.getElementById("status"),pb=document.getElementById("pb"),w=0;
+    b.disabled=true;st.textContent="Deleting...";
+    var iv=setInterval(function(){w+=10;pb.style.width=Math.min(w,100)+"%";if(w>=100){clearInterval(iv);st.textContent="Done. Space freed.";b.disabled=false}},80);
+  }
+  if(b.id=="scan"){document.getElementById("status").textContent="Scan complete.";document.getElementById("pb").style.width="0"}
+  if(b.id=="rp"){
+    if(b.dataset.busy)return;b.dataset.busy="1";b.textContent="Creating...";
+    callApi("restore_point",function(r){
+      b.textContent=r.ok?"Restore point created":"Not created";
+      b.title=r.msg||"";
+      setTimeout(function(){b.textContent="Create restore point";delete b.dataset.busy},2400);
+    });
+  }
+  if(b.id=="apply"){
+    document.getElementById("count").textContent="Changes staged (preview only)";
+    snap=snapshot();b.disabled=true;
+  }
+});
+
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeSet();closeInspector()}
+});
+
+snap=snapshot();
+var readyDone=false;
+function ready(){if(readyDone)return;readyDone=true;document.body.classList.add("ready");render(cur)}
+
+(function(){
+  var cv=document.getElementById("ic");if(!cv)return;
+  var ctx=cv.getContext("2d"),w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,1.5),t0=performance.now();
+  function size(){w=cv.clientWidth;h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  size();window.addEventListener("resize",size);
+  var L=[
+    {c:"157,140,255",a:.5,f:.006,s:.55,y:.5},
+    {c:"90,169,255",a:.4,f:.008,s:-.4,y:.52},
+    {c:"74,222,156",a:.35,f:.005,s:.3,y:.48}
+  ];
+  function frame(now){
+    if(!cv.isConnected)return;
+    var t=(now-t0)/1000,fade=Math.min(1,t/.8);
+    ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation="lighter";
+    L.forEach(function(l,i){
+      var amp=h*(.065+.012*i),g=ctx.createLinearGradient(0,0,w,0);
+      g.addColorStop(0,"rgba("+l.c+",0)");g.addColorStop(.5,"rgba("+l.c+","+(l.a*fade)+")");g.addColorStop(1,"rgba("+l.c+",0)");
+      ctx.beginPath();
+      for(var x=0;x<=w;x+=8){
+        var env=.35+.65*Math.sin(Math.PI*x/w);
+        var y=h*l.y+(Math.sin(x*l.f+t*l.s*1.8)*amp+Math.sin(x*l.f*2.2-t*l.s*1.2)*amp*.4)*env;
+        x?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.stroke();
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+(function(){
+  var el=document.getElementById("intro"),gone=false,tm;
+  function key(e){if(e.code==="Space"||e.key===" "){e.preventDefault();end()}}
+  function end(){
+    if(gone)return;gone=true;clearTimeout(tm);
+    document.removeEventListener("keydown",key);el.classList.add("out");ready();
+    setTimeout(function(){if(el.parentNode)el.remove()},500);
+  }
+  if(CFG.intro===false||matchMedia("(prefers-reduced-motion:reduce)").matches){if(el)el.remove();ready();return}
+  document.addEventListener("keydown",key);
+  el.addEventListener("click",end);
+  tm=setTimeout(end,2200);
+})();
+setTimeout(ready,3500);
+render("Overview");
+</script></body></html>

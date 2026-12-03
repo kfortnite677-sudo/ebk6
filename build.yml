@@ -1,0 +1,18 @@
+name: Build EBK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pywebview pyinstaller
+      - run: pyinstaller --noconfirm --onefile --windowed --uac-admin --name EBK --add-data "index.html;." ebk_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBK-exe
+          path: dist/EBK.exe
